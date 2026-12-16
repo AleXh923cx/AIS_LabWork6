@@ -7,20 +7,20 @@ using System.Threading.Tasks;
 namespace Model
 {
     /// <summary>
-    /// Базовый класс сотрудника
+    /// Базовый класс сотрудника.
     /// </summary>
     public abstract class Empolyee
     {
         /// <summary>
-        /// Имя сотрудника
+        /// Имя сотрудника.
         /// </summary>
         public virtual string Name { get; set; }
         /// <summary>
-        /// Базовая зарплата сотрудника
+        /// Базовая зарплата сотрудника.
         /// </summary>
         public virtual double BaseSalary { get; set; }
         /// <summary>
-        /// Банковский сервис у сотрудника
+        /// Банковский сервис у сотрудника.
         /// </summary>
         public virtual IBankService BankService { get; set; }
 
@@ -33,7 +33,7 @@ namespace Model
         }
 
         /// <summary>
-        /// Считывает у сотрудника зарплату
+        /// Зарплата с учётом текущей банковской стратегии.
         /// </summary>
         /// <returns></returns>
         public virtual double CalculateSalary()

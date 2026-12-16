@@ -1,19 +1,19 @@
 ﻿namespace Model
 {
     /// <summary>
-    /// Интерфейс банковского сервиса
+    /// Интерфейс/Стратегия банковского сервиса.
     /// </summary>
     public interface IBankService
     {
         /// <summary>
-        /// Имя банковского сервиса
+        /// Имя банковского сервиса.
         /// </summary>
         string Name { get; }
         /// <summary>
-        /// Считает зарплату
+        /// Возвращает сумму к перечислению после комиссии.
         /// </summary>
-        /// <param name="baseSalary">Базовая зарплата</param>
-        /// <returns></returns>
+        /// <param name="baseSalary">Базовая зарплата.</param>
+        /// <returns>Сумма после комиссии.</returns>
         double CalculateSalary(double baseSalary);
     }
 }
