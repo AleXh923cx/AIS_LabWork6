@@ -11,7 +11,7 @@ namespace Model
     /// <summary>
     /// Инженер
     /// </summary>
-    public sealed class Engineer : Empolyee
+    public sealed class Engineer : Employee
     {
         public Engineer(string name, double baseSalary, IBankService bankService)
             : base(name, baseSalary, bankService)
@@ -24,7 +24,7 @@ namespace Model
     /// <summary>
     /// Менеджер
     /// </summary>
-    public sealed class Manager : Empolyee
+    public sealed class Manager : Employee
     {
         public Manager(string name, double baseSalary, IBankService bankService)
             : base(name, baseSalary, bankService)
@@ -37,7 +37,7 @@ namespace Model
     /// <summary>
     /// Учёный
     /// </summary>
-    public sealed class Scientist : Empolyee
+    public sealed class Scientist : Employee
     {
         public Scientist(string name, double baseSalary, IBankService bankService)
             : base(name, baseSalary, bankService)

@@ -10,13 +10,13 @@ namespace Model
     /// <summary>
     /// Базовый класс сотрудника.
     /// </summary>
-    public abstract class Empolyee
+    public abstract class Employee
     {
         private string _name;
         private double _baseSalary;
         private IBankService _bankService;
 
-        protected Empolyee(string name, double baseSalary, IBankService bankService)
+        protected Employee(string name, double baseSalary, IBankService bankService)
         {
             if (string.IsNullOrEmpty(name))
                 throw new ArgumentException("Имя сотрудника не может быть пустым.", nameof(name));
