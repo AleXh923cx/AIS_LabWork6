@@ -37,6 +37,34 @@ namespace Model
             YearOfSertificate = yearOfSertificate;
         }
 
+        /// <summary>
+        /// Валидирует аргументы ДО вызова base(...), чтобы:
+        /// 1) исключение указывало на правильный параметр;
+        /// 2) не допустить дублирования декоратора.
+        /// </summary>
+        private static Employee EnsureValid(
+            Employee employee,
+            string examinationTitle,
+            int yearOfSertificate)
+        {
+            if (employee is null)
+                throw new ArgumentNullException(nameof(employee));
+
+            if (HasDecorator<IntermediateEnglishCertificate>(employee))
+                throw new InvalidOperationException(
+                    "У сотрудника уже есть сертификат английского Intermediate. " +
+                    "Повторное добавление приведёт к дублированию информации в GetInfo().");
+
+            if (string.IsNullOrWhiteSpace(examinationTitle))
+                throw new ArgumentException(
+                    "Название сертификата не может быть пустым.",
+                    nameof(examinationTitle));
+
+            ValidateYear(yearOfSertificate, nameof(yearOfSertificate));
+
+            return employee;
+        }
+
         public override string GetInfo()
         {
             return $"{base.GetInfo()}; английский Intermediate, " +
@@ -82,6 +110,33 @@ namespace Model
             ScienceArea = scienceArea;
             DissertationTitle = dissertationTitle;
             Year = year;
+        }
+
+        private static Employee EnsureValid(
+            Employee employee,
+            string scienceArea,
+            string dissertationTitle,
+            int year)
+        {
+            if (employee is null)
+                throw new ArgumentNullException(nameof(employee));
+
+            if (HasDecorator<AcademicDegree>(employee))
+                throw new InvalidOperationException(
+                    "У сотрудника уже есть учёная степень. " +
+                    "Повторное добавление приведёт к дублированию информации в GetInfo().");
+
+            if (string.IsNullOrWhiteSpace(scienceArea))
+                throw new ArgumentException(
+                    "Область наук не может быть пустой.", nameof(scienceArea));
+
+            if (string.IsNullOrWhiteSpace(dissertationTitle))
+                throw new ArgumentException(
+                    "Тема диссертации не может быть пустой.", nameof(dissertationTitle));
+
+            ValidateYear(year, nameof(year));
+
+            return employee;
         }
 
         public override string GetInfo()

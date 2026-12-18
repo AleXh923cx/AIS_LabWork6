@@ -49,5 +49,34 @@ namespace Model
 
         // Важно: делегируем внутрь, чтобы смена банка у wrapped работала.
         public override double CalculateSalary() => Wrapped.CalculateSalary();
+
+        /// <summary>
+        /// Ищет в цепочке обёрток декоратор типа T.
+        /// Безопасно для null: вернёт false.
+        /// </summary>
+        public static bool HasDecorator<T>(Employee employee)
+            where T : EmployeeDecorator
+        {
+            if (employee is null) return false;
+
+            var current = employee;
+            while (current is EmployeeDecorator decorator)
+            {
+                if (current is T) return true;
+                current = decorator.Wrapped; // доступно, т.к. мы внутри EmployeeDecorator
+            }
+            return current is T;
+        }
+
+        /// <summary>
+        /// Проверка года: [1900 .. текущий+1].
+        /// </summary>
+        protected static void ValidateYear(int year, string paramName)
+        {
+            var max = DateTime.Now.Year + 1;
+            if (year < 1900 || year > max)
+                throw new ArgumentOutOfRangeException(
+                    paramName, $"Год должен быть в диапазоне 1900..{max}.");
+        }
     }
 }
