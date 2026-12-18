@@ -24,7 +24,7 @@ namespace Model
             Employee employee,
             string examinationTitle,
             int yearOfSertificate)
-            : base(employee)
+            : base(EnsureValid(employee, examinationTitle, yearOfSertificate))
         {
             if (string.IsNullOrWhiteSpace(examinationTitle))
                 throw new ArgumentException("Название сертификата не может быть пустым.",
@@ -95,7 +95,7 @@ namespace Model
             string scienceArea,
             string dissertationTitle,
             int year)
-            : base(employee)
+            : base(EnsureValid(employee, scienceArea, dissertationTitle, year))
         {
             if (string.IsNullOrWhiteSpace(scienceArea))
                 throw new ArgumentException("Область наук не может быть пустой.", nameof(scienceArea));
