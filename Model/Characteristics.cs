@@ -26,13 +26,6 @@ namespace Model
             int yearOfSertificate)
             : base(EnsureValid(employee, examinationTitle, yearOfSertificate))
         {
-            if (string.IsNullOrWhiteSpace(examinationTitle))
-                throw new ArgumentException("Название сертификата не может быть пустым.",
-                    nameof(examinationTitle));
-
-            if (yearOfSertificate < 1900 || yearOfSertificate > DateTime.Now.Year + 1)
-                throw new ArgumentOutOfRangeException(nameof(yearOfSertificate));
-
             ExaminationTitle = examinationTitle;
             YearOfSertificate = yearOfSertificate;
         }
@@ -97,16 +90,6 @@ namespace Model
             int year)
             : base(EnsureValid(employee, scienceArea, dissertationTitle, year))
         {
-            if (string.IsNullOrWhiteSpace(scienceArea))
-                throw new ArgumentException("Область наук не может быть пустой.", nameof(scienceArea));
-
-            if (string.IsNullOrWhiteSpace(dissertationTitle))
-                throw new ArgumentException("Тема диссертации не может быть пустой.",
-                    nameof(dissertationTitle));
-
-            if (year < 1900 || year > DateTime.Now.Year + 1)
-                throw new ArgumentOutOfRangeException(nameof(year));
-
             ScienceArea = scienceArea;
             DissertationTitle = dissertationTitle;
             Year = year;

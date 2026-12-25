@@ -21,6 +21,18 @@
         private Button btnChangeBank;
         private Label lblStatus;
 
+        private Label lblExamTitle;
+        private TextBox txtExamTitle;
+        private Label lblExamYear;
+        private NumericUpDown numExamYear;
+
+        private Label lblScienceArea;
+        private TextBox txtScienceArea;
+        private Label lblDissertation;
+        private TextBox txtDissertationTitle;
+        private Label lblDegreeYear;
+        private NumericUpDown numDegreeYear;
+
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -44,6 +56,18 @@
             btnAddDegree = new Button();
             btnChangeBank = new Button();
             lblStatus = new Label();
+
+            lblExamTitle = new Label();
+            txtExamTitle = new TextBox();
+            lblExamYear = new Label();
+            numExamYear = new NumericUpDown();
+
+            lblScienceArea = new Label();
+            txtScienceArea = new TextBox();
+            lblDissertation = new Label();
+            txtDissertationTitle = new TextBox();
+            lblDegreeYear = new Label();
+            numDegreeYear = new NumericUpDown();
 
             panelTop.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)numSalary).BeginInit();
@@ -121,7 +145,7 @@
 
             // panelBottom
             panelBottom.Dock = DockStyle.Bottom;
-            panelBottom.Height = 86;
+            panelBottom.Height = 156;
             panelBottom.Padding = new Padding(8);
 
             btnAddEnglish.Location = new Point(10, 10);
@@ -143,16 +167,62 @@
             btnChangeBank.Click += btnChangeBank_Click;
 
             lblStatus.AutoSize = false;
-            lblStatus.Location = new Point(10, 46);
+            lblStatus.Location = new Point(10, 116);
             lblStatus.Width = 860;
             lblStatus.Height = 32;
             lblStatus.BorderStyle = BorderStyle.FixedSingle;
             lblStatus.TextAlign = ContentAlignment.MiddleLeft;
             lblStatus.Text = "Готово";
 
+            // English
+            lblExamTitle.AutoSize = true;
+            lblExamTitle.Location = new Point(10, 48);
+            lblExamTitle.Text = "Экзамен:";
+
+            txtExamTitle.Location = new Point(80, 44);
+            txtExamTitle.Width = 120;
+
+            lblExamYear.AutoSize = true;
+            lblExamYear.Location = new Point(210, 48);
+            lblExamYear.Text = "Год:";
+
+            numExamYear.Location = new Point(250, 44);
+            numExamYear.Width = 70;
+            numExamYear.Minimum = 1900;
+            numExamYear.Maximum = DateTime.Now.Year + 1;
+            numExamYear.Value = DateTime.Now.Year;
+
+            // Science
+            lblScienceArea.AutoSize = true;
+            lblScienceArea.Location = new Point(10, 82);
+            lblScienceArea.Text = "Область:";
+
+            txtScienceArea.Location = new Point(80, 78);
+            txtScienceArea.Width = 130;
+
+            lblDissertation.AutoSize = true;
+            lblDissertation.Location = new Point(220, 82);
+            lblDissertation.Text = "Тема:";
+
+            txtDissertationTitle.Location = new Point(265, 78);
+            txtDissertationTitle.Width = 220;
+
+            lblDegreeYear.AutoSize = true;
+            lblDegreeYear.Location = new Point(495, 82);
+            lblDegreeYear.Text = "Год:";
+
+            numDegreeYear.Location = new Point(535, 78);
+            numDegreeYear.Width = 70;
+            numDegreeYear.Minimum = 1900;
+            numDegreeYear.Maximum = DateTime.Now.Year + 1;
+            numDegreeYear.Value = DateTime.Now.Year;
+
             panelBottom.Controls.AddRange(new Control[]
             {
-                btnAddEnglish, btnAddDegree, btnChangeBank, lblStatus
+                btnAddEnglish, btnAddDegree, btnChangeBank, lblStatus,
+                lblExamTitle, txtExamTitle, lblExamYear, numExamYear,
+                lblScienceArea, txtScienceArea, lblDissertation, txtDissertationTitle,
+                lblDegreeYear, numDegreeYear
             });
 
             // MainForm

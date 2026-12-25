@@ -20,13 +20,20 @@ namespace View
                 ? dgvEmployees.SelectedRows[0].Index
                 : -1;
 
-        private Employee SelectedEmployee
+        private bool TryGetSelected(out int index, out Employee employee)
         {
-            get
+            index = SelectedIndex;
+
+            if (index < 0 || index >= _employees.Count)
             {
-                var i = SelectedIndex;
-                return i >= 0 && i < _employees.Count ? _employees[i] : null;
+                MessageBox.Show(this, "Выберите сотрудника в таблице.", "Внимание",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                employee = null!;
+                return false;
             }
+
+            employee = _employees[index];
+            return true;
         }
 
         private void RefreshGrid(int selectIndex = -1)
@@ -51,9 +58,6 @@ namespace View
             }
         }
 
-        private static void Info(string msg, string title = "Действие") =>
-            MessageBox.Show(msg, title, MessageBoxButtons.OK, MessageBoxIcon.Information);
-
         // ---------- actions ----------
 
         private void btnAdd_Click(object sender, EventArgs e)
@@ -68,16 +72,19 @@ namespace View
 
             var salary = (double)numSalary.Value;
             var bank = new Sberbank(); // по умолчанию — Сбербанк
+            var role = cmbRole.SelectedItem?.ToString() ?? string.Empty;
 
-            Employee emp = cmbRole.SelectedIndex switch
+            Employee emp;
+            try
             {
-                0 => new Engineer(name, salary, bank),
-                1 => new Manager(name, salary, bank),
-                2 => new Scientist(name, salary, bank),
-                _ => null,
-            };
-
-            if (emp is null) return;
+                emp = EmployeeFactory.Create(role, name, salary, bank);
+            }
+            catch (ArgumentException ex)
+            {
+                MessageBox.Show(this, ex.Message, "Ошибка данных",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
 
             _employees.Add(emp);
             RefreshGrid(_employees.Count - 1);
@@ -89,101 +96,60 @@ namespace View
 
         private void btnAddEnglish_Click(object sender, EventArgs e)
         {
-            var idx = SelectedIndex;
-            if (idx < 0)
+            if (!TryGetSelected(out var idx, out var emp))
+                return;
+
+            try
             {
-                MessageBox.Show(this, "Выберите сотрудника в таблице.", "Внимание",
-                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                var title = txtExamTitle.Text.Trim();
+                var year = (int)numExamYear.Value;
+
+                _employees[idx] = new IntermediateEnglishCertificate(emp, title, year);
+            }
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+            {
+                MessageBox.Show(this, ex.Message, "Ошибка данных",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-
-            var emp = _employees[idx];
-
-            // Ловушка джокера: не даём навесить дубль
-            if (EmployeeDecorator.HasDecorator<IntermediateEnglishCertificate>(emp))
-            {
-                MessageBox.Show(this,
-                    "У сотрудника уже есть сертификат английского Intermediate.",
-                    "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
-            }
-
-            var before = emp.GetInfo();
-
-            // Оборачиваем в декоратор. Английский Intermediate по условию —
-            // без варианта «не Intermediate», а «подтверждающий сертификат» —
-            // просто добавим разумные значения-примеры.
-            _employees[idx] = new IntermediateEnglishCertificate(
-                emp, "IELTS", DateTime.Now.Year);
-
-            var after = _employees[idx].GetInfo();
 
             RefreshGrid(idx);
-            lblStatus.Text = $"Декоратор: {before}  →  {after}";
-
-            Info(
-                $"Было GetInfo():\n  {before}\n\n" +
-                $"Стало GetInfo():\n  {after}\n\n" +
-                $"Зарплата не изменилась: {_employees[idx].CalculateSalary():F2}",
-                "Декоратор добавлен");
+            lblStatus.Text = $"Добавлен английский сертификат: {_employees[idx].GetInfo()}";
         }
 
         private void btnAddDegree_Click(object sender, EventArgs e)
         {
-            var idx = SelectedIndex;
-            if (idx < 0)
+            if (!TryGetSelected(out var idx, out var emp))
+                return;
+
+            try
             {
-                MessageBox.Show(this, "Выберите сотрудника в таблице.", "Внимание",
-                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                var area = txtScienceArea.Text.Trim();
+                var topic = txtDissertationTitle.Text.Trim();
+                var year = (int)numDegreeYear.Value;
+
+                _employees[idx] = new AcademicDegree(emp, area, topic, year);
+            }
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+            {
+                MessageBox.Show(this, ex.Message, "Ошибка данных",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-
-            var emp = _employees[idx];
-
-            if (EmployeeDecorator.HasDecorator<AcademicDegree>(emp))
-            {
-                MessageBox.Show(this,
-                    "У сотрудника уже есть учёная степень.",
-                    "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
-            }
-
-            var before = emp.GetInfo();
-
-            _employees[idx] = new AcademicDegree(
-                emp, "Компьютерные науки", "Методы машинного обучения", DateTime.Now.Year);
-
-            var after = _employees[idx].GetInfo();
 
             RefreshGrid(idx);
-            lblStatus.Text = $"Декоратор: {before}  →  {after}";
-
-            Info(
-                $"Было GetInfo():\n  {before}\n\n" +
-                $"Стало GetInfo():\n  {after}",
-                "Декоратор добавлен");
+            lblStatus.Text = $"Добавлена учёная степень: {_employees[idx].GetInfo()}";
         }
 
         private void btnChangeBank_Click(object sender, EventArgs e)
         {
-            var idx = SelectedIndex;
-            if (idx < 0)
-            {
-                MessageBox.Show(this, "Выберите сотрудника в таблице.", "Внимание",
-                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+            if (!TryGetSelected(out var idx, out var emp))
                 return;
-            }
 
-            var emp = _employees[idx];
             var beforeBank = emp.BankService.Name;
             var beforePay = emp.CalculateSalary();
 
-            // Стратегия меняется «на лету»: у декоратора BankService
-            // делегирует внутрь, поэтому присваивание протекает
-            // до самого нижнего сотрудника.
-            emp.BankService = emp.BankService is Sberbank
-                ? (IBankService)new Gazprombank()
-                : new Sberbank();
+            emp.BankService = BankCatalog.Next(emp.BankService);
 
             var afterBank = emp.BankService.Name;
             var afterPay = emp.CalculateSalary();
@@ -191,13 +157,6 @@ namespace View
             RefreshGrid(idx);
             lblStatus.Text = $"Банк: {beforeBank} → {afterBank} | " +
                              $"К выплате: {beforePay:F2} → {afterPay:F2}";
-
-            Info(
-                $"Стратегия сменена «на лету»:\n\n" +
-                $"Банк:\n  было: {beforeBank}\n  стало: {afterBank}\n\n" +
-                $"Оклад: {emp.BaseSalary:F2}\n\n" +
-                $"К выплате:\n  было: {beforePay:F2}\n  стало: {afterPay:F2}",
-                "Стратегия (Strategy)");
         }
     }
 }
